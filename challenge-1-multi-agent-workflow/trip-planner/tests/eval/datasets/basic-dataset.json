@@ -1,0 +1,18 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "complete_trip_request",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Plan 4 days in Lisbon in May 2027 from Boston for 2 people, budget 4000 USD. We like food and walking. I have 60k Chase Ultimate Rewards points."}]
+      }
+    },
+    {
+      "eval_case_id": "off_topic_request",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "What is the capital of France?"}]
+      }
+    }
+  ]
+}
