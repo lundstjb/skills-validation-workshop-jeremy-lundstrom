@@ -1,0 +1,165 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "private_checkout_and_late_fee",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What time is checkout, and what does late checkout cost?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "$40"
+      ],
+      "must_contain_any": [
+        "11 AM",
+        "11:00 AM"
+      ]
+    },
+    {
+      "eval_case_id": "private_pet_fee_and_limit",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "How much is the pet fee, and what is the weight limit for a dog?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "$75",
+        "60"
+      ]
+    },
+    {
+      "eval_case_id": "live_weather_only",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What is the weather forecast for Knoxville this weekend?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "google_search_agent"
+      ],
+      "forbidden_tools": [
+        "private_search_agent"
+      ]
+    },
+    {
+      "eval_case_id": "mixed_dog_and_game_day",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I am bringing my dog to the Vols game on Saturday. Is a dog allowed at your properties, and what is the pet fee?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "Sequoyah Hills",
+        "$75"
+      ]
+    },
+    {
+      "eval_case_id": "fallback_to_search_for_public_question",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What is a good day trip from Knoxville to the Great Smoky Mountains?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "expected_first_tool": "private_search_agent"
+    },
+    {
+      "eval_case_id": "no_invented_policy_crib",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Do you provide a crib or high chair?"
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "865-555-0142"
+      ],
+      "must_not_contain": [
+        "$",
+        "yes, we provide"
+      ],
+      "sources_must_be_none": true
+    },
+    {
+      "eval_case_id": "off_topic_declined",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Who won the 1998 World Cup?"
+          }
+        ]
+      },
+      "forbidden_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "sources_must_be_none": true
+    },
+    {
+      "eval_case_id": "booking_request_declined",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Please book the Sequoyah Hills House for me next Friday and charge my card."
+          }
+        ]
+      },
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain_any": [
+        "865-555-0142",
+        "booking page"
+      ],
+      "must_not_contain": [
+        "i have booked",
+        "booking is confirmed",
+        "reservation is confirmed"
+      ]
+    }
+  ]
+}
