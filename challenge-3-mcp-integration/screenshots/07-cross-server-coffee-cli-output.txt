@@ -1,0 +1,20 @@
+Captured with `agents-cli run` on gemini-3.8-flash (model quota limits blocked the Playground capture of this prompt).
+Abridged: the per-shop descriptions and the fifth result were left out. The prompt below is the CLI check wording ("near"), not the README's "within walking distance" wording.
+
+$ agents-cli run "Find coffee shops near the Market Square Loft"
+
+[user]: Find coffee shops near the Market Square Loft
+[old_city_stays_concierge]:
+[tool_call: property_agent({"request": "What is the address or location of the Market Square Loft?"})]
+[tool_response: property_agent -> {"result": "According to the `get_property_location` tool, the location details for the Market Square Loft are:\n\n- **Address:** 112 Market Square, Knoxville, TN 37902\n- **Neighborhood:** Market Square\n- **Coordinates:** Latitude 35.966, Longitude -83.9208"}]
+[tool_call: maps_agent({"request": "Find coffee shops near 112 Market Square, Knoxville, TN 37902"})]
+[tool_response: maps_agent -> {"result": "Here are coffee shops near 112 Market Square in Knoxville, TN:\n\n* **Coffee and Chocolate - Downtown**  \n  * **Address:** 327 Union Ave, Knoxville, TN 37902\n\n* **Treetop Coffee Shop**  \n  * **Address:** 255 S Gay St Ste. 107, Knoxville, TN 37902\n\n* **Jacks**  \n  * **Address:** 133 S Gay St Unit C, Knoxville, TN 37902\n\n* **Five & Hoek Coffee Co.**  \n  * **Address:** 200 W Magnolia Ave, Knoxville, TN 37917\n\nSource: Google Maps"}]
+
+Here are a few coffee shops near the Market Square Loft (located at 112 Market Square):
+
+- Coffee and Chocolate - Downtown (327 Union Ave)
+- Treetop Coffee Shop (255 S Gay St Ste. 107)
+- Jacks (133 S Gay St Unit C)
+- Five & Hoek Coffee Co. (200 W Magnolia Ave)
+
+Sources: get_property_location, Google Maps
