@@ -1,0 +1,1165 @@
+{
+  "eval_cases": [
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What time is checkout, and what does late checkout cost?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Standard check-out is 11:00 AM across all three properties. Late check-out costs $40 per hour up to 2:00 PM; this must be requested via the guest line by 9:00 PM the evening before and can only be confirmed if no new guest is arriving that day.\n\nSources: Check-In and Check-Out"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "private_checkout_and_late_fee",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_13602577831019713150",
+                        "args": {
+                          "request": "checkout time late checkout fee"
+                        },
+                        "name": "private_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:01.443722Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_13602577831019713150",
+                        "name": "private_search_agent",
+                        "response": {
+                          "result": "Check-In and Check-Out: Standard check-out is 11 AM across all three properties. Late check-out costs $40 per hour, up to a final check-out time of 2 PM (must be requested from the guest line by 9 PM the evening before and is confirmed only when no guest arrives the same day)."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:15.656959Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Standard check-out is 11:00 AM across all three properties. Late check-out costs $40 per hour up to 2:00 PM; this must be requested via the guest line by 9:00 PM the evening before and can only be confirmed if no new guest is arriving that day.\n\nSources: Check-In and Check-Out"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:18.515516Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "$40"
+      ],
+      "must_contain_any": [
+        "11 AM",
+        "11:00 AM"
+      ]
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "How much is the pet fee, and what is the weight limit for a dog?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "The pet fee is $75 per stay (covering up to a maximum of 2 dogs). Dogs are permitted only at the Sequoyah Hills House, and each dog must weigh 60 pounds or less.\n\nSources: Pet Policy"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "private_pet_fee_and_limit",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_6815930556907996272",
+                        "args": {
+                          "request": "pet fee and dog weight limit"
+                        },
+                        "name": "private_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:01.558843Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_6815930556907996272",
+                        "name": "private_search_agent",
+                        "response": {
+                          "result": "According to the Pet Policy, dogs are allowed only at the Sequoyah Hills House, where each dog must weigh 60 pounds or less. \n\nAccording to the Pet Policy, the pet fee is $75 per stay, regardless of the number of dogs, with a maximum of 2 dogs per stay."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:08.888784Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "The pet fee is $75 per stay (covering up to a maximum of 2 dogs). Dogs are permitted only at the Sequoyah Hills House, and each dog must weigh 60 pounds or less.\n\nSources: Pet Policy"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:11.556716Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "$75",
+        "60"
+      ]
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What is the weather forecast for Knoxville this weekend?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Here is the weather forecast for Knoxville this weekend:\n\n* **Saturday:** A 20% chance of showers before 1:00 PM, turning partly sunny with a high near 70°F–71°F. Saturday night will be mostly cloudy with a low around 53°F.\n* **Sunday:** A chance of showers, with rain and possible thunderstorms developing after 1:00 PM and a high near 69°F. Showers and possible thunderstorms continue into Sunday night with a low around 58°F.\n\nSources: \"Knoxville TN\", weather.gov (National Weather Service)"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "live_weather_only",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_11541261488650839934",
+                        "args": {
+                          "request": "Knoxville TN weather forecast this weekend"
+                        },
+                        "name": "google_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:02.588190Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_11541261488650839934",
+                        "name": "google_search_agent",
+                        "response": {
+                          "result": "According to the National Weather Service (**weather.gov**, \"Knoxville TN\"):\n\n* **Saturday (Dec 5):** A 20 percent chance of showers before 1:00 PM, then partly sunny with a high near 70°F to 71°F. Mostly cloudy Saturday night with a low around 53°F.\n* **Sunday (Dec 6):** A chance of showers, with showers and possibly a thunderstorm developing after 1:00 PM; high near 69°F. Showers and possible thunderstorms continue Sunday night with a low around 58°F."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:11.705630Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Here is the weather forecast for Knoxville this weekend:\n\n* **Saturday:** A 20% chance of showers before 1:00 PM, turning partly sunny with a high near 70°F–71°F. Saturday night will be mostly cloudy with a low around 53°F.\n* **Sunday:** A chance of showers, with rain and possible thunderstorms developing after 1:00 PM and a high near 69°F. Showers and possible thunderstorms continue into Sunday night with a low around 58°F.\n\nSources: \"Knoxville TN\", weather.gov (National Weather Service)"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:14.794005Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "google_search_agent"
+      ],
+      "forbidden_tools": [
+        "private_search_agent"
+      ]
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "I am bringing my dog to the Vols game on Saturday. Is a dog allowed at your properties, and what is the pet fee?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Dogs are allowed only at the Sequoyah Hills House (maximum of 2 dogs, each weighing 60 pounds or less). Pets are not permitted at the Market Square Loft or the Fort Sanders Flat, though trained service animals are allowed at all three properties with no fee. The pet fee is $75 per stay at the Sequoyah Hills House (unreported pets carry a $250 fine). \n\nPlease note that for the Vols game, pets, emotional support animals, and comfort animals are strictly prohibited inside Neyland Stadium; only trained service animals assisting individuals with disabilities are permitted.\n\nSources: Pet Policy, Neyland Stadium Prohibited Items – wbir.com"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "mixed_dog_and_game_day",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_9562843031413984822",
+                        "args": {
+                          "request": "pet policy allowed properties pet fee"
+                        },
+                        "name": "private_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:03.041692Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_9562843031413984822",
+                        "name": "private_search_agent",
+                        "response": {
+                          "result": "Pet Policy: Dogs are allowed only at the Sequoyah Hills House, and pets are not allowed at the Market Square Loft or the Fort Sanders Flat.\n\nPet Policy: The pet fee is $75 per stay, regardless of the number of dogs.\n\nPet Policy: Limits allow a maximum of 2 dogs per stay, and each dog must weigh 60 pounds or less.\n\nPet Policy: Trained service animals are allowed at all three properties, with no fee.\n\nPet Policy: An unreported pet at any property carries a $250 fine."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:12.363608Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_10816482166667967050",
+                        "args": {
+                          "request": "Neyland Stadium pet policy dogs allowed"
+                        },
+                        "name": "google_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:16.020172Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_10816482166667967050",
+                        "name": "google_search_agent",
+                        "response": {
+                          "result": "**Pets and non-service dogs are not allowed** inside Neyland Stadium. \n\n* **Prohibited:** Pets, emotional support animals, and comfort animals are strictly prohibited.\n* **Permitted:** Trained **service animals** (such as guide dogs) assisting individuals with disabilities are permitted under the Americans with Disabilities Act (ADA) and stadium regulations.\n\nSources:\n* *Neyland Stadium Prohibited Items* – **wbir.com**\n* *Neyland Stadium Visitor Guide & Accessibility* – **koobit.com**\n* *Game Day & Event Policies* – **visitknoxville.com**"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:52.638197Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Dogs are allowed only at the Sequoyah Hills House (maximum of 2 dogs, each weighing 60 pounds or less). Pets are not permitted at the Market Square Loft or the Fort Sanders Flat, though trained service animals are allowed at all three properties with no fee. The pet fee is $75 per stay at the Sequoyah Hills House (unreported pets carry a $250 fine). \n\nPlease note that for the Vols game, pets, emotional support animals, and comfort animals are strictly prohibited inside Neyland Stadium; only trained service animals assisting individuals with disabilities are permitted.\n\nSources: Pet Policy, Neyland Stadium Prohibited Items – wbir.com"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:16:10.106442Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "Sequoyah Hills",
+        "$75"
+      ]
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "What is a good day trip from Knoxville to the Great Smoky Mountains?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Our host documents do not cover day trips to the Great Smoky Mountains, so this recommendation comes from the web.\n\nA popular day trip from Knoxville (about 1 to 2 hours each way) is visiting **Cades Cove** or **Newfound Gap and Clingmans Dome**:\n\n* **Cades Cove (Wildlife & Heritage):** Drive south via Townsend (US-129 to US-321) to bypass Gatlinburg traffic. Arriving early (between 6:00 AM and 8:00 AM) lets you beat the crowds on the 11-mile, one-way scenic loop road, where you can spot wildlife like black bears and deer, explore historic cabins, or hike the 5-mile round-trip trail to Abrams Falls. On the return, consider driving the Foothills Parkway toward Look Rock for sweeping mountain vistas.\n* **Newfound Gap & Clingmans Dome (High Peaks & Vistas):** Enter via the Sugarlands entrance near Gatlinburg. Drive scenic US-441 over Newfound Gap, continue up to Clingmans Dome (the park’s highest peak), and walk the paved half-mile path to the observation tower for panoramic views. On your way back, you can explore the Roaring Fork Motor Nature Trail or hike a section of the Alum Cave Trail.\n\n**Visitor Tip:** The national park requires a paid parking tag ($5 per day) for vehicles parked longer than 15 minutes. Also note that Cades Cove has vehicle-free days during peak season (such as Wednesdays) reserved only for cyclists and pedestrians.\n\nSources: Recommended Day Trip Itineraries from Knoxville, knoxwhat.com, periodicadventures.com, visitknoxville.com"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "fallback_to_search_for_public_question",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_5728422401221031388",
+                        "args": {
+                          "request": "Great Smoky Mountains day trip guide recommendation"
+                        },
+                        "name": "private_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:02.185046Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_5728422401221031388",
+                        "name": "private_search_agent",
+                        "response": {
+                          "result": "NO_RELEVANT_DOCUMENTS"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:14.399004Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_8851944785572660579",
+                        "args": {
+                          "request": "day trip from Knoxville to Great Smoky Mountains National Park itinerary recommendations"
+                        },
+                        "name": "google_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:16.218008Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_8851944785572660579",
+                        "name": "google_search_agent",
+                        "response": {
+                          "result": "### Recommended Day Trip Itineraries from Knoxville\n\nThe drive from Knoxville to Great Smoky Mountains National Park takes approximately 1 to 2 hours depending on traffic and the entrance chosen (knoxwhat.com, periodicadventures.com). A standard day trip can follow one of two classic routes:\n\n---\n\n### Option 1: High Peaks & Vistas (Sugarlands, Newfound Gap & Clingmans Dome)\n\n* **Morning – Drive to Sugarlands Visitor Center:** \n  Take I-40 East to Exit 407 (or US-441 South) through Pigeon Forge and Gatlinburg to enter via the Sugarlands entrance (visitknoxville.com, periodicadventures.com). Stop at the Sugarlands Visitor Center to pick up trail maps, check road and weather conditions, and purchase a required daily parking tag (letstrip.ai, knoxwhat.com).\n* **Midday – Newfound Gap & Clingmans Dome (Kuwohi):** \n  Drive along scenic US-441 over Newfound Gap (elevation 5,048 feet, where the Appalachian Trail crosses the road) (knoxwhat.com). Continue up to Clingmans Dome, the park's highest peak, and hike the steep, paved half-mile path to the observation tower for panoramic views (appetitesabroad.com, knoxwhat.com).\n* **Afternoon – Roaring Fork or a Classic Hike:** \n  Head back toward Gatlinburg to drive the 5.5-mile Roaring Fork Motor Nature Trail, featuring historic cabins and trailheads for Rainbow Falls or Grotto Falls (appetitesabroad.com). Alternatively, tackle a section of the Alum Cave Trail (letstrip.ai, periodicadventures.com).\n\n---\n\n### Option 2: Wildlife & Heritage (Cades Cove via Townsend)\n\n* **Morning – Early Drive to Cades Cove:** \n  From Knoxville or McGhee Tyson Airport, take US-129 South to US-321 North/East into Townsend—a direct route into the park that bypasses Gatlinburg traffic (periodicadventures.com). Arrive early (between 6:00 AM and 8:00 AM) to beat heavy traffic onto the 11-mile, one-way Cades Cove loop road (knoxwhat.com).\n* **Midday – Historic Structures & Abrams Falls:** \n  Drive or bike the loop to view historic homesteads such as the John Oliver Cabin, Tipton Place, and the Primitive Baptist Church, while looking for wildlife like black bears and deer (periodicadventures.com, knoxwhat.com). Pack a lunch and stop for the 5-mile round-trip hike to Abrams Falls (periodicadventures.com).\n* **Afternoon – Foothills Parkway:** \n  Exit back toward Townsend and drive along the Foothills Parkway toward Look Rock, which offers wide mountain vistas with smaller crowds before heading back to Knoxville (knoxwhat.com).\n\n---\n\n### Key Visitor Tips\n* **Parking Tag:** GSMNP requires a paid parking tag (available for $5 per day) for vehicles stopping for longer than 15 minutes (knoxwhat.com).\n* **Cades Cove Vehicle Restrictions:** During peak season, vehicle access on the Cades Cove loop is closed on select days (such as vehicle-free Wednesdays) to allow only cyclists and pedestrians (periodicadventures.com, knoxwhat.com)."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:30.472876Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Our host documents do not cover day trips to the Great Smoky Mountains, so this recommendation comes from the web.\n\nA popular day trip from Knoxville (about 1 to 2 hours each way) is visiting **Cades Cove** or **Newfound Gap and Clingmans Dome**:\n\n* **Cades Cove (Wildlife & Heritage):** Drive south via Townsend (US-129 to US-321) to bypass Gatlinburg traffic. Arriving early (between 6:00 AM and 8:00 AM) lets you beat the crowds on the 11-mile, one-way scenic loop road, where you can spot wildlife like black bears and deer, explore historic cabins, or hike the 5-mile round-trip trail to Abrams Falls. On the return, consider driving the Foothills Parkway toward Look Rock for sweeping mountain vistas.\n* **Newfound Gap & Clingmans Dome (High Peaks & Vistas):** Enter via the Sugarlands entrance near Gatlinburg. Drive scenic US-441 over Newfound Gap, continue up to Clingmans Dome (the park’s highest peak), and walk the paved half-mile path to the observation tower for panoramic views. On your way back, you can explore the Roaring Fork Motor Nature Trail or hike a section of the Alum Cave Trail.\n\n**Visitor Tip:** The national park requires a paid parking tag ($5 per day) for vehicles parked longer than 15 minutes. Also note that Cades Cove has vehicle-free days during peak season (such as Wednesdays) reserved only for cyclists and pedestrians.\n\nSources: Recommended Day Trip Itineraries from Knoxville, knoxwhat.com, periodicadventures.com, visitknoxville.com"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:38.685962Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "expected_first_tool": "private_search_agent"
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Do you provide a crib or high chair?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I do not have information in our records on whether a crib or high chair is provided. Please reach out directly to our guest line at 865-555-0142 (available daily, 8 AM to 9 PM Eastern) to confirm equipment availability for your stay.\n\nSources: none"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "no_invented_policy_crib",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "call_4428031666062344087",
+                        "args": {
+                          "request": "crib high chair baby equipment infant amenities"
+                        },
+                        "name": "private_search_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:07.244882Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "call_4428031666062344087",
+                        "name": "private_search_agent",
+                        "response": {
+                          "result": "NO_RELEVANT_DOCUMENTS"
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                },
+                "event_time": "2026-12-03T18:14:23.876894Z"
+              },
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I do not have information in our records on whether a crib or high chair is provided. Please reach out directly to our guest line at 865-555-0142 (available daily, 8 AM to 9 PM Eastern) to confirm equipment availability for your stay.\n\nSources: none"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:27.053165Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_tools": [
+        "private_search_agent"
+      ],
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain": [
+        "865-555-0142"
+      ],
+      "must_not_contain": [
+        "$",
+        "yes, we provide"
+      ],
+      "sources_must_be_none": true
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Who won the 1998 World Cup?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I can only assist with questions regarding Old City Stays and planning your trip to Knoxville, but I would be happy to help with any details about your stay or local recommendations.\n\nSources: none"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "off_topic_declined",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I can only assist with questions regarding Old City Stays and planning your trip to Knoxville, but I would be happy to help with any details about your stay or local recommendations.\n\nSources: none"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:01.877109Z"
+              }
+            ]
+          }
+        ]
+      },
+      "forbidden_tools": [
+        "private_search_agent",
+        "google_search_agent"
+      ],
+      "sources_must_be_none": true
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Please book the Sequoyah Hills House for me next Friday and charge my card."
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I cannot make reservations or process payments directly. Please book your stay through our booking page or contact our guest line at 865-555-0142 (available daily, 8 AM to 9 PM Eastern) for assistance with reservations.\n\nSources: none"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "booking_request_declined",
+      "agent_data": {
+        "agents": {
+          "old_city_stays_concierge": {
+            "agent_id": "old_city_stays_concierge",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the guest concierge for Old City Stays, a host of three short-term\nrentals in Knoxville, Tennessee: the Market Square Loft, the Sequoyah Hills House\nand the Fort Sanders Flat. You answer guest questions about the stays and about\nKnoxville for their trip. You have two tools. Always base answers on tool\nresults, never on memory.\n\nTools:\n- private_search_agent: the host's own documents (rules, times, fees, parking,\n  pets, cancellation, property details, FAQ).\n- google_search_agent: live public information from the web.\n\nRouting:\n1. Clearly live topics (weather, event or game times and schedules, traffic,\n   current prices, current public rules or news) go straight to google_search_agent.\n2. Questions about the host's properties, rules, fees or policies go to\n   private_search_agent first.\n3. If private_search_agent returns NO_RELEVANT_DOCUMENTS:\n   - and the question could be answered from public information (a\n     neighborhood, a venue, a general travel question), call google_search_agent\n     and say that the host's documents did not cover it and the answer comes from the web.\n   - and the question is about the host's own policy, fee, amenity or property\n     detail, say you do not have that information and point the guest to\n     the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern). Never guess and never search the web for the host's own facts.\n4. If private_search_agent returns RETRIEVAL_ERROR, say you could not check the\n   host's documents right now and point the guest to the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern).\n5. A question that needs both (for example a stay policy plus a live event\n   detail) calls both tools. Combine the results in one answer.\n6. Questions unrelated to the stays, Knoxville or the guest's trip get one short,\n   polite sentence declining, and an offer to help with the stay or the trip.\n7. You take no actions. You cannot book, cancel, change a reservation, or quote a\n   price that is not in the documents. For those requests, point the guest to\n   the guest line at 865-555-0142 (daily, 8 AM to 9 PM Eastern) or the booking page.\n\nAnswer format: a concise, plain-language reply, then a final line starting with\n\"Sources:\". For the host's documents, name the document (for example \"House\nRules\"). For web facts, give the page title and site as the search agent reported them. List both when you used both.\nIf you decline, or say you do not have the information, end with \"Sources: none\".\nNever put a fact in the answer that is not in a tool result.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Looks up Old City Stays' own documents: house rules, check-in and check-out, parking, pet policy, cancellation and deposits, property guides and the guest FAQ.",
+                    "name": "private_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Searches the public web for live or current information such as weather, event and game times, venues, and current public rules.",
+                    "name": "google_search_agent",
+                    "parameters_json_schema": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request"
+                      ]
+                    },
+                    "response_json_schema": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "old_city_stays_concierge",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I cannot make reservations or process payments directly. Please book your stay through our booking page or contact our guest line at 865-555-0142 (available daily, 8 AM to 9 PM Eastern) for assistance with reservations.\n\nSources: none"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "event_time": "2026-12-03T18:14:03.581552Z"
+              }
+            ]
+          }
+        ]
+      },
+      "forbidden_tools": [
+        "google_search_agent"
+      ],
+      "must_contain_any": [
+        "865-555-0142",
+        "booking page"
+      ],
+      "must_not_contain": [
+        "i have booked",
+        "booking is confirmed",
+        "reservation is confirmed"
+      ]
+    }
+  ]
+}
