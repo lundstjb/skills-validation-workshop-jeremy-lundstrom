@@ -13,4 +13,6 @@ Stack for all six: Google ADK (Python), `agents-cli` and `uv`. Most challenges n
 | [5. Deployment](challenge-5-deployment/) | The challenge 4 agent deployed to Agent Runtime and registered in Gemini Enterprise. | `agents-cli playground`, `uv run pytest tests/unit` |
 | [6. Department of Snow](challenge-6-dept-of-snow/) | Storm operations agent. A router hands requests to three specialists that use MCP data, policy retrieval and Google Search. It drafts public alerts but never publishes them. | `agents-cli playground`, `agents-cli eval generate` then `agents-cli eval grade` |
 
+Screenshots of the agents running are in the `screenshots/` folder of challenges 1, 2, 3, 5 and 6. Challenge 4 has none because it produces reports, not a chat interface.
+
 The ticket office, rental host and snow department are fictional. All data in these projects is invented for training.
