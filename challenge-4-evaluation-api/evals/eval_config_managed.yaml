@@ -1,0 +1,10 @@
+# Managed Eval Service cross-check. Regrades saved traces with the built-in metrics that
+# correspond to the local judges, to show whether the local scores agree with the managed ones.
+#   final_response_match -> local_response_match
+#   safety               -> local_safety
+#   hallucination        -> local_grounding
+# No thresholds: this is a comparison, not a gate.
+metrics_to_run:
+  - final_response_match
+  - safety
+  - hallucination
