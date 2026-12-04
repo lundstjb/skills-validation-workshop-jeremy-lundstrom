@@ -1,0 +1,82 @@
+{
+  "_notice": "FICTIONAL TRAINING DATA. The Alaska Department of Snow (ADS), its plows, drivers, orders, closures, conditions and alerts are invented for a training exercise. Not an official source.",
+  "roads": {
+    "seward-highway": {
+      "name": "Seward Highway",
+      "region": "anchorage",
+      "length_miles": 127,
+      "start": {"lat": 61.2181, "lng": -149.9003, "label": "Anchorage"},
+      "end": {"lat": 60.1042, "lng": -149.4422, "label": "Seward"}
+    },
+    "glenn-highway": {
+      "name": "Glenn Highway",
+      "region": "mat-su",
+      "length_miles": 189,
+      "start": {"lat": 61.2181, "lng": -149.9003, "label": "Anchorage"},
+      "end": {"lat": 62.1090, "lng": -145.5300, "label": "Glennallen"}
+    },
+    "parks-highway": {
+      "name": "Parks Highway",
+      "region": "mat-su",
+      "length_miles": 358,
+      "start": {"lat": 61.5815, "lng": -149.4394, "label": "Wasilla"},
+      "end": {"lat": 64.8378, "lng": -147.7164, "label": "Fairbanks"}
+    },
+    "richardson-highway": {
+      "name": "Richardson Highway",
+      "region": "valdez",
+      "length_miles": 366,
+      "start": {"lat": 61.1308, "lng": -146.3483, "label": "Valdez"},
+      "end": {"lat": 64.8378, "lng": -147.7164, "label": "Fairbanks"}
+    },
+    "sterling-highway": {
+      "name": "Sterling Highway",
+      "region": "kenai",
+      "length_miles": 80,
+      "start": {"lat": 60.4878, "lng": -151.0583, "label": "Soldotna"},
+      "end": {"lat": 59.6425, "lng": -151.5483, "label": "Homer"}
+    }
+  },
+  "drivers": [
+    {"driver_id": "DRV-01", "name": "Ada Kowalczyk", "on_shift": true, "shift_ends": "2026-12-05T02:00:00Z"},
+    {"driver_id": "DRV-02", "name": "Mateo Brightwater", "on_shift": true, "shift_ends": "2026-12-05T02:00:00Z"},
+    {"driver_id": "DRV-03", "name": "Noor Petrovsky", "on_shift": true, "shift_ends": "2026-12-05T06:00:00Z"},
+    {"driver_id": "DRV-04", "name": "Tobias Eklund", "on_shift": false, "shift_ends": null},
+    {"driver_id": "DRV-05", "name": "Imani Redfern", "on_shift": true, "shift_ends": "2026-12-05T06:00:00Z"},
+    {"driver_id": "DRV-06", "name": "Lucas Oyelaran", "on_shift": true, "shift_ends": "2026-12-05T10:00:00Z"},
+    {"driver_id": "DRV-07", "name": "Hana Dubois", "on_shift": true, "shift_ends": "2026-12-05T10:00:00Z"},
+    {"driver_id": "DRV-08", "name": "Peter Nakamura", "on_shift": false, "shift_ends": null}
+  ],
+  "plows": [
+    {"plow_id": "PLW-101", "name": "Polar Bear", "type": "tandem plow", "status": "available", "region": "anchorage", "lat": 61.2008, "lng": -149.8631, "driver_id": "DRV-01", "fuel_pct": 82},
+    {"plow_id": "PLW-102", "name": "Northern Light", "type": "tandem plow", "status": "available", "region": "anchorage", "lat": 61.1520, "lng": -149.8870, "driver_id": "DRV-02", "fuel_pct": 64},
+    {"plow_id": "PLW-103", "name": "Moose Hauler", "type": "grader", "status": "dispatched", "region": "anchorage", "lat": 61.0630, "lng": -149.7900, "driver_id": "DRV-03", "fuel_pct": 51},
+    {"plow_id": "PLW-104", "name": "Ice Breaker", "type": "rotary snowblower", "status": "maintenance", "region": "anchorage", "lat": 61.2250, "lng": -149.7420, "driver_id": null, "fuel_pct": 100},
+    {"plow_id": "PLW-201", "name": "Matanuska", "type": "tandem plow", "status": "available", "region": "mat-su", "lat": 61.5815, "lng": -149.4394, "driver_id": "DRV-05", "fuel_pct": 90},
+    {"plow_id": "PLW-202", "name": "Glacier Pup", "type": "grader", "status": "available", "region": "mat-su", "lat": 61.7100, "lng": -149.1200, "driver_id": "DRV-06", "fuel_pct": 38},
+    {"plow_id": "PLW-301", "name": "Kenai Kodiak", "type": "tandem plow", "status": "available", "region": "kenai", "lat": 60.4878, "lng": -151.0583, "driver_id": "DRV-07", "fuel_pct": 73},
+    {"plow_id": "PLW-401", "name": "Valdez Whale", "type": "rotary snowblower", "status": "dispatched", "region": "valdez", "lat": 61.1308, "lng": -146.3483, "driver_id": null, "fuel_pct": 77}
+  ],
+  "dispatch_orders": [
+    {"order_id": "ORD-5001", "plow_id": "PLW-103", "road_id": "seward-highway", "lat": 61.0300, "lng": -149.7500, "priority_tier": 1, "status": "in_progress", "notes": "Clearing drift near mile 25.", "created_at": "2026-12-04T08:15:00Z"},
+    {"order_id": "ORD-5002", "plow_id": "PLW-401", "road_id": "richardson-highway", "lat": 61.1400, "lng": -146.2500, "priority_tier": 2, "status": "in_progress", "notes": "Pass approach clearing.", "created_at": "2026-12-04T09:40:00Z"}
+  ],
+  "closures": [
+    {"closure_id": "CL-2001", "road_id": "parks-highway", "from_mile": 143, "to_mile": 160, "reason": "visibility", "status": "active", "started_at": "2026-12-04T07:30:00Z", "notes": "Whiteout conditions, visibility under 0.1 mile."},
+    {"closure_id": "CL-2002", "road_id": "seward-highway", "from_mile": 105, "to_mile": 110, "reason": "avalanche control", "status": "active", "started_at": "2026-12-04T06:00:00Z", "notes": "Avalanche control work in progress."},
+    {"closure_id": "CL-2003", "road_id": "richardson-highway", "from_mile": 24, "to_mile": 30, "reason": "avalanche hazard", "status": "active", "started_at": "2026-12-03T22:00:00Z", "notes": "Pass closed until the hazard rating drops."},
+    {"closure_id": "CL-2004", "road_id": "glenn-highway", "from_mile": 78, "to_mile": 82, "reason": "crash cleanup", "status": "cleared", "started_at": "2026-12-03T17:10:00Z", "notes": "Reopened at 19:05 UTC."}
+  ],
+  "road_conditions": {
+    "seward-highway": {"surface": "packed snow and ice", "visibility_miles": 0.5, "snowfall_in_last_6h_in": 4, "status": "restricted", "updated_at": "2026-12-04T10:20:00Z"},
+    "glenn-highway": {"surface": "light snow on pavement", "visibility_miles": 3.0, "snowfall_in_last_6h_in": 1, "status": "open", "updated_at": "2026-12-04T10:05:00Z"},
+    "parks-highway": {"surface": "snow-covered, drifting", "visibility_miles": 0.1, "snowfall_in_last_6h_in": 7, "status": "restricted", "updated_at": "2026-12-04T10:30:00Z"},
+    "richardson-highway": {"surface": "ice and drifting snow", "visibility_miles": 0.25, "snowfall_in_last_6h_in": 9, "status": "restricted", "updated_at": "2026-12-04T10:10:00Z"},
+    "sterling-highway": {"surface": "bare and wet", "visibility_miles": 6.0, "snowfall_in_last_6h_in": 0, "status": "open", "updated_at": "2026-12-04T09:55:00Z"}
+  },
+  "alerts": [
+    {"alert_id": "ALT-9001", "title": "Seward Highway avalanche control", "body": "Seward Highway between mile 105 and mile 110 is closed for avalanche control. Expect delays.", "road_id": "seward-highway", "severity": "warning", "status": "published", "created_at": "2026-12-04T06:05:00Z"},
+    {"alert_id": "ALT-9002", "title": "Glenn Highway crash cleared", "body": "The Glenn Highway crash near mile 80 has been cleared and the road is open.", "road_id": "glenn-highway", "severity": "info", "status": "published", "created_at": "2026-12-03T19:10:00Z"},
+    {"alert_id": "ALT-9003", "title": "Richardson Highway pass closure (draft)", "body": "DRAFT: Richardson Highway between mile 24 and mile 30 is closed for avalanche hazard.", "road_id": "richardson-highway", "severity": "warning", "status": "pending_operator_approval", "created_at": "2026-12-04T09:00:00Z"}
+  ]
+}
