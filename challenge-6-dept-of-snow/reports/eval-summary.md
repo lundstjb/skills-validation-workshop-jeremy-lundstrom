@@ -6,7 +6,7 @@ Date: 2026-12-04. This is the plain-language summary. The technical detail is in
 
 The assistant passed its test. We gave it 19 realistic storm-operations requests. It sent every request to the right specialist, never broke a safety rule, and averaged 4.5 out of 5 for answer quality against a passing bar of 4.0.
 
-It is deployed to Google Cloud for testing. It is registered in a Gemini Enterprise app named "ADS Storm Operations".
+It is deployed to Google Cloud, with its two supporting services, and registered in a Gemini Enterprise app named "ADS Storm Operations".
 
 ## What the assistant does
 
@@ -32,18 +32,15 @@ It is a small team of AI agents. A router reads each request and hands it to one
 
 One real problem. When asked to send "the nearest plow", the assistant sometimes searched only the wrong region and sent a plow from the wrong area. Two requests showed it (Seward and Sterling highways), and their quality scores were 1 and 2 out of 5. We changed its instructions so it looks at all available plows and picks the closest. After the change both scored 5.
 
+All 19 requests were run again after the fix, just before deployment. The AI reviewer hit capacity errors on 5 of them, so those 5 were scored a second time through a different Google service with the same reviewer model.
+
 ## What is still open
 
 1. **Two answers score 3 out of 5.** The shift-length answer is accurate, but the answer key only accepts part of it. The "plow in maintenance" answer refuses correctly but does not say outright that no order was created. We left the answer key as it is.
-2. **Every request was re-tested after the fix.** All 19 ran again just before deployment. The AI reviewer hit capacity errors on 5 of them, so those 5 were scored a second time through a different Google service with the same reviewer model.
-3. **Scores move a little between runs.** One request scored 3 once and 5 the next time with no change. Treat the average as a good estimate, not an exact figure.
-4. **Deployed, with one difference.** The assistant and its two supporting services now run on Google Cloud. The live assistant uses a different AI model (Gemini 2.5 Flash) from the one we tested (Gemini 3.8 Flash), because the tested model ran out of capacity. One live question worked. It is registered in Gemini Enterprise, but three questions asked through that app were answered correctly (plows in maintenance, a draft-only alert, a road condition). Any code commit is waiting on your decision.
-5. **Access control works.** The supporting services accept only the assistant's own service account.
+2. **Scores move a little between runs.** One request scored 3 once and 5 the next time with no change. Treat the average as a good estimate, not an exact figure.
+3. **The deployed assistant uses a different AI model than the one we tested.** The test scores do not certify the deployed version. One smoke question and three questions asked through Gemini Enterprise were answered correctly (plows in maintenance, a draft-only alert, a road condition). See [DEPLOYMENT.md](../DEPLOYMENT.md) for details.
+4. **Access to the supporting services is restricted.** The two supporting services are set to IAM-only access (see the README). No test in this report checks this.
 
 ## Why the earlier attempt stalled
 
-The first test attempt ran into Google's request limits on the shared training account. Seven requests never ran. This was a capacity limit, not a problem with the assistant. We moved to a fresh account. Generating the answers then ran with no limit errors. The AI reviewer still hit capacity limits on 5 requests near the end, which is the reason for the second scoring noted above.
-
-## Decision needed
-
-Approve deployment, or ask for a full re-run first.
+The first test attempt ran into Google's request limits on the shared training account. 7 of 22 non-search requests never ran. This was a capacity limit, not a problem with the assistant. We moved to a fresh account. Generating the answers then ran with no limit errors. The AI reviewer still hit capacity limits on 5 requests near the end, which is the reason for the second scoring noted above.

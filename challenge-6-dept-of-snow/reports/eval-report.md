@@ -43,12 +43,9 @@ Routing, tool trajectory and safety were 1.0 on every case.
 
 ## Runs
 
-1. First full run, before the instruction edit: code metrics 1.00, judge mean 4.16. fd-02 scored 1 and fd-04 scored 2 (wrong plow chosen). Reruns of the 7 field_dispatch cases against the same ADS process scored badly because earlier dispatch orders had used up the available plows; that was server state, not the agent. After an ADS restart, fd-02 and fd-04 scored 5 each.
-2. Pre-deploy gate (this section): all 19 cases regenerated after the edit. Two cases (rs-03, rt-02) hit a local read timeout once and were rerun; they are not 429 errors.
-
-## Grading
-
-The first grading pass graded 14 of 19 cases (mean 4.36 for those). The judge then returned 429 RESOURCE_EXHAUSTED on 5 cases (pc-01, pc-05, rs-01, rs-07, rt-02) and on a duplicate copy of rs-03 that I had included by mistake (the first copy of rs-03 graded 5). Two regrade attempts through Vertex failed with the same 429s. The 5 cases were then regraded with the same judge model, `gemini-3.8-flash`, through the Gemini API using a personal API key instead of Vertex, so the judge ran on a different quota. Only the replies and reference answers of those 5 fictional-data cases left the project. The judge prompt and metering code were unchanged.
+1. First full run, before the instruction edit: code metrics 1.00, judge mean 4.16. fd-02 scored 1 and fd-04 scored 2 (wrong plow chosen).
+2. Reruns of the 7 field_dispatch cases against the same ADS process scored badly because earlier dispatch orders had used up the available plows. This was server state, not the agent. After an ADS restart, fd-02 and fd-04 scored 5 each.
+3. Pre-deploy gate (see Result): all 19 cases regenerated after the edit. rs-03 and rt-02 hit a local read timeout once and were rerun. Neither was a 429 error.
 
 ## Change made
 
@@ -59,8 +56,7 @@ The first grading pass graded 14 of 19 cases (mean 4.36 for those). The judge th
 - fd-08 scores 3. The reply is accurate against the corpus (12 hour shift, 2 hour storm extension, 14 hour daily cap) but the case reference expects the 12 hour limit plus the 8 hour rest rule, and the judge marks the missing rest rule. Kept as is; the case and the bar were not changed.
 - fd-05 scores 3 in this run, down from 4 in an earlier run. The agent correctly refused to dispatch a plow in maintenance, but its reply did not say outright that no order was created, and it cited a different policy section than the rubric names. Judge scores vary between runs: rt-02 went 3, 5, 4 and fd-05 4, 3 across runs with no relevant change.
 - The ADS store is in memory. Dispatch cases need an ADS restart before any rerun.
-- Cloud Run IAM-only services deployed without an org policy block.
-- The agent and both Cloud Run services are deployed (see README). The deployed agent runs on `gemini-2.5-flash`, not the graded `gemini-3.8-flash`, so these scores do not certify it. One smoke prompt passed on it. The agent is registered in the Gemini Enterprise app "ADS Storm Operations" (ADK registration); three chat questions through the app were answered correctly (screenshots in `screenshots/`). They are manual checks, not eval cases.
+- The deployed agent runs a different model than the graded one, so these scores do not certify it. See [DEPLOYMENT.md](../DEPLOYMENT.md). One smoke prompt passed on the deployed agent. Three chat questions through the Gemini Enterprise app "ADS Storm Operations" were answered correctly (screenshots in `screenshots/`). These are manual checks, not eval cases.
 
 ## Dataset trim and project change
 

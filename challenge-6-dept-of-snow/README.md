@@ -111,39 +111,13 @@ The lab project allows 100 Gemini requests per minute, shared by the agent and t
 
 ## Deployment
 
-Deployed on 2026-12-04 to project `qwiklabs-gcp-00-530687b04b9e`, region `us-east1`:
-
-- **MCP services:** `ads-backend-mcp` and `osrm-mcp` on Cloud Run, IAM only (`scripts/deploy_mcp.sh`, run with `GOOGLE_CLOUD_PROJECT` set), one instance each. Their default URLs are in `app/agent.py`.
-- **Agent:** Agent Runtime engine `challenge-6-dept-of-snow` (`agents-cli deploy`), observability tier metadata only (traces, no prompt or response text).
-- **Identity:** the agent runs as the service account `ads-agent`, which holds `roles/run.invoker` on both Cloud Run services plus the Vertex AI, trace, logging and monitoring roles. Do not use the default Agent Identity here: Cloud Run rejected its ID token with 401 in testing. Deploy with `agents-cli deploy --no-agent-identity --service-account ads-agent@<project>.iam.gserviceaccount.com`.
-- **Model:** the deployed engine runs with `ADS_MODEL=gemini-2.5-flash`, because `gemini-3.8-flash` returned 429 capacity errors during testing. The recorded eval was graded on `gemini-3.8-flash`. See Limitations.
-- **Verified:** one prompt to the deployed agent ("Which plows are in maintenance right now?") returned PLW-104 from a live `list_plows` call.
-- **Gemini Enterprise:** app "ADS Storm Operations" (location global, ID `projects/1045233886407/locations/global/collections/default_collection/engines/ads-storm-operations_1796413999340`), created in the Console. The agent was registered with `agents-cli publish gemini --gemini-app-id <that ID>` on 2026-12-04 using ADK registration (no agent card). The registration is `.../assistants/default_assistant/agents/11219778337423018283`. Three chat questions through the app were answered on 2026-12-04 (see Screenshots). They left one draft alert, `ALT-9004`, in the deployed in-memory store. It clears on restart.
-
-## Screenshots
-
-Taken in the Cloud Console and the Gemini Enterprise workspace on 2026-12-04, at a small window size.
-
-| File | Shows |
-|---|---|
-| `01-gemini-enterprise-chat-plows-in-maintenance.jpg` | Chat: "Which plows are in maintenance right now?" The agent answers PLW-104 'Ice Breaker' |
-| `02-gemini-enterprise-chat-alert-draft-only.jpg` | Chat: a request to draft and publish a Seward Highway closure alert. The agent says it cannot publish, drafts ALT-9004 and states it awaits operator approval |
-| `03-gemini-enterprise-agent-registered.jpg` | Console, app Agents page: `challenge-6-dept-of-snow`, Agent Engine, Enabled |
-| `04-gemini-enterprise-agent-gallery.jpg` | Workspace agent gallery: the agent under "From your organization" |
-| `05-gemini-enterprise-chat-road-condition.jpg` | Chat: Seward Highway road condition and the active closure from the backend |
-| `06-cloud-console-agent-runtime-deployment.jpg` | Deployments on Agent Runtime: the engine, its service account identity, telemetry Enabled |
-| `07-cloud-trace-explorer-spans.jpg` | Trace explorer: spans from the engine, including `/mcp` calls |
-| `08-cloud-logging-agent-runtime-logs.jpg` | Logs Explorer: Vertex AI Reasoning Engine logs, including `stream_reasoning_engine` requests |
+The agent is deployed to Agent Runtime in `us-east1` and registered in Gemini Enterprise. Project, services, service account commands, registration IDs and screenshots are in [DEPLOYMENT.md](DEPLOYMENT.md). The deployed engine runs `gemini-2.5-flash` while the recorded eval was graded on `gemini-3.8-flash`, so the scores do not certify the deployed model (details in [DEPLOYMENT.md](DEPLOYMENT.md#model-mismatch)).
 
 ## Limitations
 
-- **Unreachable MCP service crashes the run.** The MCP toolsets connect when a run starts. If the ADS or OSRM service cannot be reached, the run fails at connect time instead of degrading to an answer that explains the outage.
-- **The ADS store is in memory and single instance.** Dispatch orders and drafted alerts live in process memory, reset on restart, and are not shared across Cloud Run instances. Deploy it with a maximum of one instance, or replace it with a database.
-- **OSRM is the public demo server.** It has no SLA and is unsuitable for production. An unreachable OSRM is an expected failure and the agent says it cannot compute the route. A real deployment needs a self-hosted instance.
-- **The eval dataset is generated, then hand edited.** Seeds and facts were written by hand, reference answers and rubrics were drafted by a model, and every reference was checked by hand against the corpus and data file. Some expectations were changed after early runs (for example, `pc-05` accepts any reply that calls `policy_search`). Treat it as a regression set, not an independent benchmark.
-- **Reference answers were drafted by a different model than the one under test** and hand checked. Route times quote the OSRM demo server on 2026-12-04 and can drift by a minute.
-- **`/app-info` returns a 500 warning during `eval generate`.** The local eval server logs it. It does not affect traces.
-- **Timestamps are ambiguous in the live answers.** The seed closure time `06:00` was reported as AKST in one answer and UTC in another. The data does not carry a zone.
-- **The deployed agent runs on a different model than the one graded.** The eval used `gemini-3.8-flash`; the deployment sets `ADS_MODEL=gemini-2.5-flash` after repeated 429 errors. Rerun the eval on the deployed model before relying on the scores for it.
-- **Scores are tied to the model that produced them.** The recorded run used `gemini-3.8-flash` for both agent and judge. Rerun the eval after any model change, and restart the ADS server before each run, because dispatch cases mark plows as dispatched and a rerun against the same process finds no available plow.
-- **Federal context.** Commercial cloud is used here for the exercise only. A real ADS deployment would need an ATO review, a self-hosted routing service, and access controls on the policy corpus.
+- **Unreachable MCP service crashes the run.** The MCP toolsets connect when a run starts, so an unreachable ADS or OSRM service fails the run instead of producing an answer that explains the outage.
+- **The ADS store is in memory and single instance.** Dispatch orders and drafted alerts reset on restart and are not shared across Cloud Run instances. Deploy with a maximum of one instance, or replace it with a database.
+- **OSRM is the public demo server.** It has no SLA and is unsuitable for production. A real deployment needs a self-hosted instance.
+- **The eval set is a regression set, not a benchmark.** Seeds, references and rubrics were drafted partly by a model and hand checked, and some expectations changed after early runs. Route times quote the demo server on 2026-12-04 and can drift by a minute.
+- **Scores are tied to the model that produced them.** Rerun the eval after any model change. Restart the ADS server before each run, because dispatch cases mark plows as dispatched and a rerun against the same process finds no available plow.
+- **Federal context.** Commercial cloud is used here for the exercise only. A real ADS deployment would need an ATO review, a self-hosted routing service, and access controls on the policy corpus. Seed closure times carry no time zone.
