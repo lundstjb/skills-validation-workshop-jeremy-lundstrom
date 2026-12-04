@@ -1,89 +1,61 @@
 # trip-planner
 
-Trip-planning multi-agent workflow built with Google ADK. A router sends trip requests through parallel research (destination, flights, hotels, points), planning, validation, refinement, and a human approval step.
+A trip-planning agent built with Google ADK. It takes a trip request, researches it in parallel with Google Search, writes an itinerary, checks the itinerary, and asks the user to approve it. The model is `gemini-3.8-flash`.
 
-## Project Structure
+The agent is a graph workflow defined in `app/agent.py`. It prices nothing live. Every flight, hotel and points figure is an indicative estimate from web search, and the output says so.
 
-```
-trip-planner/
-├── app/         # Core agent code
-│   ├── agent.py               # Main agent logic
-│   ├── fast_api_app.py        # FastAPI Backend server
-│   └── app_utils/             # App utilities and helpers
-├── tests/                     # Unit, integration, and load tests
-├── AGENTS.md                  # Development guide
-└── pyproject.toml             # Project dependencies
-```
+## Agent flow
 
-## Requirements
+| Step | Node | What it does |
+|---|---|---|
+| 1 | `router_agent` | Decides if the message is a trip request. Other messages get a short direct reply and the run ends. |
+| 2 | `parse_agent`, `check_trip` | Extracts origin, destination, dates, travelers, budget, preferences and points programs. |
+| 3 | `ask_missing` | If origin, destination or dates are missing, asks the user and parses again. |
+| 4 | `research_agent`, `flight_agent`, `hotel_agent`, `points_agent` | Run in parallel, each with `google_search`. `join_research` waits for all four. |
+| 5 | `planner` | Writes a day-by-day itinerary with a cost breakdown and a cash versus points section. |
+| 6 | `validator` | Checks budget, dates, preferences, points programs, availability claims and the price caveat. |
+| 7 | `refiner` | Fixes validator issues, then the plan is validated again. Capped at 2 automatic loops. |
+| 8 | `human_review` | Shows the plan and asks "Is this plan adequate?" The user replies yes, or describes changes. |
+| 9 | `finalize` | On approval, presents the final itinerary. Any other reply goes to `refiner` as feedback. |
 
-Before you begin, ensure you have:
-- **uv**: Python package manager (used for all dependency management in this project) - [Install](https://docs.astral.sh/uv/getting-started/installation/) ([add packages](https://docs.astral.sh/uv/concepts/dependencies/) with `uv add <package>`)
-- **agents-cli**: Agents CLI - Install with `uv tool install google-agents-cli`
-- **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
+## Setup
 
-
-## Quick Start
-
-Install `agents-cli` and its skills if not already installed:
-
-```bash
-uvx google-agents-cli setup
-```
-
-Install required packages:
+You need `uv`, `agents-cli` (`uv tool install google-agents-cli`) and the Google Cloud SDK with application default credentials.
 
 ```bash
 agents-cli install
 ```
 
-Test the agent with a local web server:
+## Run
 
 ```bash
 agents-cli playground
 ```
 
-You can also use features from the [ADK](https://adk.dev/) CLI with `uv run adk`.
+The playground reloads on save. Try a prompt such as "Plan 5 days in Lisbon from Washington DC in October for 2 people, budget $4,000." Leave out the dates to see the agent ask for them.
 
-## Commands
+## Test and evaluate
 
-| Command              | Description                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `agents-cli install` | Install dependencies using uv                                                         |
-| `agents-cli playground` | Launch local development environment                                                  |
-| `agents-cli lint`    | Run code quality checks                                                               |
-| `agents-cli eval`    | Evaluate agent behavior (generate, grade, analyze, and more — see `agents-cli eval --help`) |
-| `uv run pytest tests/unit tests/integration` | Run unit and integration tests                                                        || [A2A Inspector](https://github.com/a2aproject/a2a-inspector) | Launch A2A Protocol Inspector                                                        |
+```bash
+uv run pytest tests/unit tests/integration   # unit and integration tests
+agents-cli eval run                          # default dataset: tests/eval/datasets/basic-dataset.json
+agents-cli lint                              # ruff, ty and codespell checks
+```
 
-## 🛠️ Project Management
+Eval metrics are set in `tests/eval/eval_config.yaml`: `custom_response_quality` and `trip_flow_behavior`. See `tests/eval/datasets/README.md` for custom datasets and split runs.
 
-| Command | What It Does |
-|---------|--------------|
-| `agents-cli scaffold enhance` | Add CI/CD pipelines and Terraform infrastructure |
-| `agents-cli infra cicd` | One-command setup of entire CI/CD pipeline + infrastructure |
-| `agents-cli scaffold upgrade` | Auto-upgrade to latest version while preserving customizations |
+## Project layout
 
----
+- `app/agent.py`: workflow graph and all agents.
+- `app/fast_api_app.py`: FastAPI server for deployment.
+- `tests/`: unit, integration and eval files.
+- `AGENTS.md`: development notes.
 
-## Development
-
-Edit your agent logic in `app/agent.py` and test with `agents-cli playground` - it auto-reloads on save.
-
-## Deployment
+## Deploy
 
 ```bash
 gcloud config set project <your-project-id>
 agents-cli deploy
 ```
 
-To add CI/CD and Terraform, run `agents-cli scaffold enhance`.
-To set up your production infrastructure, run `agents-cli infra cicd`.
-
-## Observability
-
-Built-in telemetry exports to Cloud Trace, BigQuery, and Cloud Logging.
-
-## A2A Inspector
-
-This agent supports the [A2A Protocol](https://a2a-protocol.org/). Use the [A2A Inspector](https://github.com/a2aproject/a2a-inspector) to test interoperability.
-See the [A2A Inspector docs](https://github.com/a2aproject/a2a-inspector) for details.
+To add CI/CD and Terraform, run `agents-cli scaffold enhance`. The server also exposes the A2A protocol, so you can test it with the [A2A Inspector](https://github.com/a2aproject/a2a-inspector).

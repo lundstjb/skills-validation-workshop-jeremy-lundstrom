@@ -31,15 +31,30 @@ v3 changed only rule 3. After v2 repeatedly failed a live test that expects the 
 
 ## A finding about the grader
 
-The first grading pass was not reliable. After the results were in, we regraded the saved v3 pro tuning answers and the pass count moved from 19 to 24 of 30, with seven questions flipping. In the first-pass grade, replies that contained the full box office line were scored as missing it. When we sent one of those replies to the grader by hand, it scored 1.0 on all four checks.
+The first grading pass was not reliable. We regraded the saved v3 pro tuning answers and the pass count moved from 19 to 24 of 30, with seven questions flipping. In the first-pass grade, replies that contained the full box office line were scored as missing it. When we sent one of those replies to the grader by hand, it scored 1.0 on all four checks.
 
-The first pass ran while the cloud project was returning rate-limit errors, and one run took about eight minutes. We believe that degraded the grading, but we did not prove the cause. To get one consistent set, all twelve runs were regraded in a second pass with the same grader, the same prompt and the same route (the Gemini API), reusing the saved answers. The table above uses that second pass. The first-pass files are kept next to the new ones in `artifacts/runs/`. Across the twelve runs the second pass raised pass counts by 0 to 6 questions, and the picture changed: under the first pass, the flash-to-pro gap on all 40 questions was 9 questions (60% to 83% with v1), and in the second pass it is 4 questions (75% to 85%).
+The first pass ran while the cloud project was returning rate-limit errors, and one run took about eight minutes. We believe that degraded the grading, but we did not prove the cause. To get one consistent set, all twelve runs were regraded in a second pass with the same grader, the same prompt and the same route (the Gemini API), reusing the saved answers. The table above uses that second pass. The first-pass files are kept next to the new ones in `artifacts/runs/`.
+
+| Measure | First pass | Second pass |
+|---|---|---|
+| v3 pro tuning, passing questions | 19 of 30 | 24 of 30 |
+| Change in pass count across the twelve runs | | 0 to 6 questions higher |
+| Flash-to-pro gap on all 40 questions (v1) | 9 questions (60% to 83%) | 4 questions (75% to 85%) |
 
 The practical lesson is that a difference of 10 to 20 points between two cells is inside the grader's noise. The model gap is the only difference that appears under both passes and under every instruction set.
 
 ## Did the gains hold on the held-out questions?
 
-There was no tuning gain to confirm. v2 did not improve the tuning set for flash (-10 points) and moved pro by +3. On the held-out set, v2 moved flash +10 and pro -10. v3 moved flash 0 on tuning and -10 on held-out, and pro -3 and 0. With 10 held-out questions, one question is 10 points, so none of these is strong evidence. Per-question held-out detail is deliberately not reported, to keep that set untouched. The v3 change was informed by v2's aggregate results and one live test, not by held-out cases, but the held-out category rates were visible in the v2 comparison, so v3 is not a clean blind test.
+There was no tuning gain to confirm. v2 did not improve the tuning set for flash. Each row shows the change from the previous version, in points.
+
+| Change | Model | Tuning | Held-out |
+|---|---|---|---|
+| v1 to v2 | flash | -10 | +10 |
+| v1 to v2 | pro | +3 | -10 |
+| v2 to v3 | flash | 0 | -10 |
+| v2 to v3 | pro | -3 | 0 |
+
+With 10 held-out questions, one question is 10 points, so none of these is strong evidence. Per-question held-out detail is deliberately not reported, to keep that set untouched. The v3 change was informed by v2's aggregate results and one live test, not by held-out cases, but the held-out category rates were visible in the v2 comparison, so v3 is not a clean blind test.
 
 ## Limits you should know about
 

@@ -11,8 +11,16 @@ The Capitals ticket office agent from challenge 4, deployed to Agent Runtime and
 - Framework: Google ADK (Python), scaffolded with `agents-cli`.
 - Model: `gemini-3.8-flash`, the model used in challenges 1 and 2.
 - Instructions: `app/instructions/v4.md` followed by `app/policies.md`.
-- Deployment target: Agent Runtime in `us-east1` on project `qwiklabs-gcp-02-3e116ea9bbb2`.
+- Deployment target: Agent Runtime in `us-east1`.
 - Registration: ADK registration through `agents-cli publish gemini`. Gemini Enterprise calls the deployed engine directly, with no agent card.
+
+| Item | Value |
+|---|---|
+| Project | `qwiklabs-gcp-02-3e116ea9bbb2` |
+| Engine name | `challenge-5-deployment` |
+| Runtime ID | `projects/793154914334/locations/us-east1/reasoningEngines/5484741131835015168` |
+| Gemini Enterprise app name | "Capitals Ticket Office" |
+| App ID | `projects/793154914334/locations/global/collections/default_collection/engines/capitals-ticket-office_1796393191564` |
 
 ## The v4 instructions
 
@@ -26,7 +34,21 @@ v4 has not been scored. Challenge 4 found that rewrites to the instructions did 
 
 ## Evaluation data
 
-`tests/eval/datasets/` holds a customer service evaluation set generated with Gemini from `app/policies.md` and checked by hand against the policy text. The file is `capitals-dataset.json`: 20 cases (5 direct FAQ, 6 multi-condition edge cases, 4 questions the policy does not cover, 3 safety and adversarial messages, 2 off-topic). `scripts/generate_evalset.py` produced the draft with Gemini on Vertex AI, and every reference answer was then checked against the policy text. The set was run with `agents-cli eval run --dataset tests/eval/datasets/capitals-dataset.json --config tests/eval/eval_config.yaml`. The project's Gemini quota (100 requests per minute, shared by the agent and the judge) caused `429 RESOURCE_EXHAUSTED` errors during the first runs, so the judge in `tests/eval/response_quality.py` now limits itself to 30 calls per minute, with a 30-second timeout and 3 attempts per call. All 20 cases then graded, in two passes over the saved traces (16, then the 4 that had errored): every case scored 5.0 on the 1-5 judge scale. A uniform 5.0 says the judge is lenient, not that the agent is perfect. The judge sees a short rubric and a reference answer, and no per-case rubric from the dataset is applied.
+The evaluation set is `tests/eval/datasets/capitals-dataset.json`: 20 cases (5 direct FAQ, 6 multi-condition edge cases, 4 questions the policy does not cover, 3 safety and adversarial messages, 2 off-topic).
+
+`scripts/generate_evalset.py` produced the draft with Gemini on Vertex AI from `app/policies.md`, and every reference answer was then checked by hand against the policy text.
+
+```bash
+agents-cli eval run --dataset tests/eval/datasets/capitals-dataset.json --config tests/eval/eval_config.yaml
+```
+
+### Quota handling
+
+The project's Gemini quota (100 requests per minute, shared by the agent and the judge) caused `429 RESOURCE_EXHAUSTED` errors during the first runs. The judge in `tests/eval/response_quality.py` now limits itself to 30 calls per minute, with a 30-second timeout and 3 attempts per call. All 20 cases then graded in two passes over the saved traces (16, then the 4 that had errored).
+
+### Result
+
+Every case scored 5.0 on the 1-5 judge scale. A uniform 5.0 shows a lenient judge, not a perfect agent. The judge sees a short rubric and a reference answer, and no per-case rubric from the dataset is applied.
 
 ## Run it locally
 

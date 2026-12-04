@@ -112,12 +112,12 @@ def test_regressions_and_still_failing() -> None:
     assert still_failing(before, after) == ["b-1"]
 
 
-def test_render_run_report_has_mapping_note_and_failed_cases() -> None:
+def test_render_run_report_links_notes_and_lists_failed_cases() -> None:
     run = _summary("v1", "gemini-2.5-flash", "tuning", {"faq-01": True, "edge-01": False})
     text = render_run_report(run)
-    assert "final_response_match_v2" in text
-    assert "local_response_match" in text
-    assert "judge" in text.lower()
+    assert "[comparison.md](comparison.md)" in text
+    assert "local_response_match" not in text
+    assert "Judge note" not in text
     assert "edge-01" in text
     assert "gemini-2.5-flash" in text
 
@@ -137,6 +137,8 @@ def test_render_comparison_names_prompt_and_model_effects() -> None:
     assert "Prompt effect" in text
     assert "Model effect" in text
     assert "Regressions" in text
+    assert "local_response_match" in text
+    assert "Judge note" in text
 
 
 def test_render_comparison_states_whether_gain_held_on_heldout() -> None:
