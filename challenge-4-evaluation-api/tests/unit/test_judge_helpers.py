@@ -35,3 +35,11 @@ def test_prompt_counts_rubrics_and_includes_reply() -> None:
     assert "the reply" in prompt
     assert "claim two" in prompt
     assert "divided by\n   2" in prompt
+
+
+def test_judge_api_key_selects_gemini_api_client(monkeypatch) -> None:
+    monkeypatch.setenv("JUDGE_API_KEY", "test-key")
+    jc._local.client = None
+    client = jc._client()
+    assert client._api_client.vertexai is False
+    jc._local.client = None

@@ -25,7 +25,7 @@ def test_load_policies_non_empty_and_marked_fictional() -> None:
     assert "fictional" in text.lower()
 
 
-@pytest.mark.parametrize("version", ["v1", "v2"])
+@pytest.mark.parametrize("version", ["v1", "v2", "v3"])
 def test_load_instruction_includes_policies_for_both_versions(version: str) -> None:
     text = load_instruction(version)
     assert load_policies() in text

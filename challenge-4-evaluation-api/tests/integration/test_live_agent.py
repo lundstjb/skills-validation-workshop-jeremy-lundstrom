@@ -4,6 +4,7 @@ Run with: uv run pytest tests/integration -m integration -v
 """
 
 import asyncio
+import os
 import re
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def ask(agent: Agent, text: str) -> str:
 
 @pytest.fixture(scope="module")
 def agent() -> Agent:
-    return build_agent("v2", "gemini-2.5-flash")
+    return build_agent(os.environ.get("ITEST_PROMPT", "v3"), "gemini-2.5-flash")
 
 
 def test_policy_file_contains_expected_constants() -> None:

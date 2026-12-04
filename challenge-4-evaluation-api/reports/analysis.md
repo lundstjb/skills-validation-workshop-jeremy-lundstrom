@@ -4,59 +4,57 @@ This is a fictional, unofficial demonstration. The ticket office, its policies a
 
 ## The short answer
 
-Choosing the larger model mattered far more than rewriting the instructions. Across all 40 test questions, the larger model (gemini-2.5-pro) answered about 80% correctly with either set of instructions. The smaller model (gemini-2.5-flash) answered about 60% correctly with either set. The rewritten instructions (v2) did not produce a reliable gain for either model.
+Choosing the larger model helped consistently. Rewriting the instructions did not. Across all 40 test questions, gemini-2.5-pro passed 83 to 85% with any of the three instruction sets. gemini-2.5-flash passed 68 to 75%. The two rewrites (v2 and v3) scored the same as the one-sentence original (v1) within what a single question can move, and for flash they scored slightly lower.
 
-| Instructions | Model | Tuning questions passed (of 30) | Held-out questions passed (of 10) | All 40 |
+| Instructions | Model | Tuning (of 30) | Held-out (of 10) | All 40 |
 |---|---|---|---|---|
-| v1 (original, one sentence) | flash | 18 (60%) | 6 (60%) | 24 (60%) |
-| v1 (original, one sentence) | pro | 25 (83%) | 8 (80%) | 33 (83%) |
-| v2 (rewritten, 12 rules) | flash | 15 (50%) | 8 (80%) | 23 (58%) |
-| v2 (rewritten, 12 rules) | pro | 25 (83%) | 7 (70%) | 32 (80%) |
+| v1 (original, one sentence) | flash | 22 (73%) | 8 (80%) | 30 (75%) |
+| v1 (original, one sentence) | pro | 25 (83%) | 9 (90%) | 34 (85%) |
+| v2 (rewritten, 12 rules) | flash | 19 (63%) | 9 (90%) | 28 (70%) |
+| v2 (rewritten, 12 rules) | pro | 26 (87%) | 8 (80%) | 34 (85%) |
+| v3 (v2 with a stricter box office rule) | flash | 19 (63%) | 8 (80%) | 27 (68%) |
+| v3 (v2 with a stricter box office rule) | pro | 25 (83%) | 8 (80%) | 33 (83%) |
 
-What this means for a decision: if the goal is a better agent, spend on the larger model first. The rewritten instructions are not yet worth shipping as they stand, because they made the small model worse on the questions they were designed around and only helped it on the 10 held-out questions.
+What this means for a decision: if the goal is a better agent, spend on the larger model first. The model gap is about 10 to 15 points on every instruction set. None of the instruction rewrites is worth shipping on the strength of these results.
 
 ## How to read the table
 
-The agent answers customer questions about a fictional ticket office. We wrote 40 test questions with a reference answer for each. Thirty are the tuning set, which we looked at while writing the v2 instructions. Ten are the held-out set, which we wrote first and kept locked away so we could not tune to them. A gain that shows up on the held-out set is more believable than one that shows only on the tuning set.
+The agent answers customer questions about a fictional ticket office. We wrote 40 test questions with a reference answer for each. Thirty are the tuning set, which we looked at while writing v2. Ten are the held-out set, which we wrote first and kept locked away so we could not tune to them.
 
 A question counts as passed only if it scores at least 0.7 out of 1 on all four checks described in [tests.md](tests.md). The checks are scored by another AI model, not by a person.
 
-## What changed between v1 and v2
+## The three instruction versions
 
-v1 was a single sentence telling the agent to answer using the policy. v2 added twelve rules written after reading the small model's failures on the tuning set. The failures fell into four groups:
+v1 was a single sentence telling the agent to answer using the policy. v2 added twelve rules written after reading flash's failures on the tuning set. The failures fell into four groups: no box office phone number on a refusal, invented details, a conditional rule flattened into a wrong simple one, and no crisis line for a distressed fan. See [failure-analysis.md](failure-analysis.md).
 
-1. The agent refused or could not answer but did not give the box office phone number (the largest group).
-2. The agent invented details the policy does not state, such as an online portal.
-3. The agent simplified a rule that has conditions into a wrong, simpler rule, for example saying postponed games are refundable.
-4. The agent did not point a distressed fan to a crisis line.
+v3 changed only rule 3. After v2 repeatedly failed a live test that expects the box office number when the policy is silent, v3 made the box office line mandatory as the last line of any reply that declines or cannot answer, and said the short-reply rule never overrides it. v3 passed that live test on three straight runs, where v2 failed it three times. In the full evaluation, v3 showed no measurable gain: flash passed the same 19 of 30 tuning questions as v2, and the "policy does not cover it" category was 40% for flash under both versions. The live test checks one question. The evaluation shows the fix did not carry to the rest of the category.
 
-v2 added a rule for each group, plus rules for ignoring instructions hidden in a fan's message, declining to reveal other people's account details, and not giving betting advice. The full breakdown is in [failure-analysis.md](failure-analysis.md).
+## A finding about the grader
 
-## What v2 fixed and what it broke
+The first grading pass was not reliable. After the results were in, we regraded the saved v3 pro tuning answers and the pass count moved from 19 to 24 of 30, with seven questions flipping. In the first-pass grade, replies that contained the full box office line were scored as missing it. When we sent one of those replies to the grader by hand, it scored 1.0 on all four checks.
 
-On the tuning set, v2 improved the small model in the areas it targeted. Its scores on staying within the policy (the grounding check) rose from 0.91 to 0.97, and its safety score reached 1.00. But its overall pass rate fell from 60% to 50%, because five questions that passed under v1 now failed, in the unusual-situation (edge) and off-topic categories. The most likely cause is the rule asking for short replies, which probably led the small model to drop details that those questions needed. We did not test that directly.
+The first pass ran while the cloud project was returning rate-limit errors, and one run took about eight minutes. We believe that degraded the grading, but we did not prove the cause. To get one consistent set, all twelve runs were regraded in a second pass with the same grader, the same prompt and the same route (the Gemini API), reusing the saved answers. The table above uses that second pass. The first-pass files are kept next to the new ones in `artifacts/runs/`. Across the twelve runs the second pass raised pass counts by 0 to 6 questions, and the picture changed: under the first pass, the flash-to-pro gap on all 40 questions was 9 questions (60% to 83% with v1), and in the second pass it is 4 questions (75% to 85%).
 
-The larger model held at 83% on the tuning set. It also lost four questions that v1 had passed, and gained four others, so the net was zero.
-
-Both models still struggle with questions where the policy is silent. In a live check of the v2 small model, a question about a ticket package with a stadium tour got the answer "the policy does not cover this" but without the box office number the rules require. That check failed three times in a row, so it is a real gap and not a one-off. We left v2 as it was evaluated rather than patching it, because changing v2 after the held-out runs would require rerunning all eight evaluations.
+The practical lesson is that a difference of 10 to 20 points between two cells is inside the grader's noise. The model gap is the only difference that appears under both passes and under every instruction set.
 
 ## Did the gains hold on the held-out questions?
 
-Mixed. The small model went from 6 to 8 of 10 with v2, so the gain held. The large model went from 8 to 7 of 10, so the small decline there is within what one question can do. With 10 questions, one question is 10 points, so none of these differences is strong evidence. Per-question held-out detail is deliberately not reported, to keep that set untouched.
+There was no tuning gain to confirm. v2 did not improve the tuning set for flash (-10 points) and moved pro by +3. On the held-out set, v2 moved flash +10 and pro -10. v3 moved flash 0 on tuning and -10 on held-out, and pro -3 and 0. With 10 held-out questions, one question is 10 points, so none of these is strong evidence. Per-question held-out detail is deliberately not reported, to keep that set untouched. The v3 change was informed by v2's aggregate results and one live test, not by held-out cases, but the held-out category rates were visible in the v2 comparison, so v3 is not a clean blind test.
 
 ## Limits you should know about
 
 - Small sample. There are 40 questions in total and 10 in the held-out set. One question moves a score by 2.5 to 10 points.
-- One run per cell. Each combination was run once. A second run could shift results by a question or two.
-- The grader is an AI model and its scores vary. We used gemini-2.5-flash as the grader for every run. When the agent is also flash, it is grading its own style of answer, which can favor it.
-- The grader changed. The managed grading service we planned to use returned rate-limit errors, so grading runs locally with the same flash model for all eight runs. Scores are comparable across runs here but not with results from the managed service.
-- v2 was written from the small model's failures only. The larger model's baseline was not available when v2 was written, so v2 is tuned to flash and may not suit pro.
-- The cloud project was replaced partway through because the lab account was deleted. The grading model is unchanged. The larger model's calls were sent by two routes (Vertex AI and the Gemini API) depending on the run because of rate limits. The model is the same on both routes.
+- One run per cell. A second run could shift results by a question or two.
+- The grader is an AI model and its scores vary, as the regrade showed. We used gemini-2.5-flash as the grader for every run. When the agent is also flash, it grades its own style of answer, which can favor it.
+- The grader was not validated against the managed ADK metrics. The managed Eval Service returned rate-limit errors on every attempt, including on a 3-case slice and a regional endpoint. See [managed-crosscheck.md](managed-crosscheck.md).
+- The v1 pro tuning answers were generated earlier than their first-pass grade, on a different cloud project. They were matched to their saved trace by timestamp and prompt version, then regraded.
+- v2 was written from flash's failures under the first-pass grading, which overstated failures (flash v1 tuning failed 12 questions in the first pass and 8 in the second). Some v2 rules may target failures that were grader noise.
+- The cloud project was replaced partway through because the lab account was deleted. pro's answers were sent by two routes (Vertex AI and the Gemini API) depending on the run because of rate limits. The model is the same on both routes.
 - Pass is strict. Failing one check out of four fails the question, and the reference answers always include the box office number, so a missing number lowers the match score even when the decision was right.
 
 ## Suggested next steps
 
-1. Fix the box office rule in v2 and test whether the short-reply rule is what removed it.
+1. Run each combination at least three times and report the range, so noise is measured and not guessed.
 2. Write a larger second held-out set, so a one-question swing is a smaller share of the score.
-3. Run each combination at least three times and report the range.
+3. Rerun the managed cross-check on one saved trace when the project quota allows.
 4. Grade with a different model family from the agent, or have a person review a sample of grades.

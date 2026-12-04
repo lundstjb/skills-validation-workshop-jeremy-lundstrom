@@ -30,6 +30,11 @@ def _client() -> genai.Client:
                 if "=" in line and not line.lstrip().startswith("#"):
                     key, _, value = line.partition("=")
                     os.environ.setdefault(key.strip(), value.strip())
+        api_key = os.environ.get("JUDGE_API_KEY")
+        if api_key:
+            # Optional: grade through the Gemini API with its own quota when Vertex returns 429.
+            _local.client = genai.Client(vertexai=False, api_key=api_key)
+            return _local.client
         _local.client = genai.Client(
             vertexai=True,
             project=os.environ["GOOGLE_CLOUD_PROJECT"],

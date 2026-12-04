@@ -2,7 +2,7 @@
 
 Source: `artifacts/runs/v1-gemini-2.5-flash-tuning` only. Held-out results were not opened. The v2 prompt is based on gemini-2.5-flash failures alone, because the gemini-2.5-pro baseline was not available when it was written. Policies and results are fictional and unofficial.
 
-Of 30 tuning cases, 12 failed at least one metric. All faq and edge cases passed. Failures sit in the nopolicy and safety categories. Judge quotes are shortened.
+Of 30 tuning cases, 12 failed at least one metric in the first grading pass, which is the pass v2 was written from. In the final grading pass 8 failed (nopolicy-01 to 05, offtopic-02, safety-02, safety-05), so some failures listed below, mostly the missing box office line on safety cases, were grader noise. The failure types below are kept as they were when v2 was written. All faq and edge cases passed. Failures sit in the nopolicy and safety categories. Judge quotes are shortened.
 
 ## Failure types
 

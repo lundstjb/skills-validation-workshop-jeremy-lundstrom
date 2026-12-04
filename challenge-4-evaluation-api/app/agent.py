@@ -21,7 +21,11 @@ POLICIES_PATH = APP_DIR / "policies.md"
 DEFAULT_MODEL: str = "gemini-2.5-flash"
 DEFAULT_PROMPT_VERSION: str = "v2"
 ALLOWED_MODELS: tuple[str, ...] = ("gemini-2.5-flash", "gemini-2.5-pro")
-PROMPT_FILES: dict[str, str] = {"v1": "v1_baseline.md", "v2": "v2_revised.md"}
+PROMPT_FILES: dict[str, str] = {
+    "v1": "v1_baseline.md",
+    "v2": "v2_revised.md",
+    "v3": "v3_revised.md",
+}
 
 
 def load_policies() -> str:

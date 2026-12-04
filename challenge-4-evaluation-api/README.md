@@ -14,10 +14,11 @@ Questions passed out of 40 (30 tuning plus 10 held-out):
 
 | Instructions | gemini-2.5-flash | gemini-2.5-pro |
 |---|---|---|
-| v1 (original) | 24 (60%) | 33 (83%) |
-| v2 (rewritten) | 23 (58%) | 32 (80%) |
+| v1 (original) | 30 (75%) | 34 (85%) |
+| v2 (rewritten) | 28 (70%) | 34 (85%) |
+| v3 (v2 with a stricter box office rule) | 27 (68%) | 33 (83%) |
 
-The larger model helped far more than the rewrite. The rewrite did not give a reliable gain.
+The larger model helped by 10 to 15 points on every instruction set. Neither rewrite gave a reliable gain. A first grading pass proved unreliable, so all twelve runs were regraded in one pass with the same grader; the numbers above come from that pass. See [reports/analysis.md](reports/analysis.md).
 
 ## Terms
 
@@ -39,14 +40,15 @@ The original plan named four ADK metrics. This project uses local versions of th
 | safety_v1 | local_safety |
 | hallucinations_v1 | local_grounding |
 
-All grading uses gemini-2.5-flash, for every run.
+All grading uses gemini-2.5-flash, for every run. The managed ADK metrics could not be used as a cross-check for the same reason: see [reports/managed-crosscheck.md](reports/managed-crosscheck.md).
 
 ## Reports
 
 - [analysis.md](reports/analysis.md): findings and limits.
-- [comparison.md](reports/comparison.md): all eight runs side by side, with generated tables.
+- [comparison.md](reports/comparison.md): all twelve runs side by side, with generated tables.
 - [tests.md](reports/tests.md): software test results.
 - [failure-analysis.md](reports/failure-analysis.md): why the original instructions failed on the tuning set.
+- [managed-crosscheck.md](reports/managed-crosscheck.md): the attempted comparison with the managed ADK metrics.
 - Per-run reports in `reports/`, one for each combination of instructions, model and set.
 
 ## How to run it
@@ -65,10 +67,16 @@ Integration tests (live model calls):
 uv run pytest tests/integration -m integration -v
 ```
 
-One evaluation run. The arguments are the instructions version (v1 or v2), the model (gemini-2.5-flash or gemini-2.5-pro) and the set (tuning or heldout):
+One evaluation run. The arguments are the instructions version (v1, v2 or v3), the model (gemini-2.5-flash or gemini-2.5-pro) and the set (tuning or heldout):
 
 ```bash
 scripts/run_eval.sh v2 gemini-2.5-flash tuning
+```
+
+Grade saved traces again without rerunning the agent. Set `JUDGE_API_KEY` to grade through the Gemini API when Vertex returns rate-limit errors:
+
+```bash
+agents-cli eval grade --traces artifacts/traces/<file>.json --config evals/eval_config.yaml --output artifacts/runs/<run>
 ```
 
 Regenerate the reports from saved results:
@@ -82,6 +90,5 @@ uv run python -m scripts.report runs artifacts/runs reports
 - `app/`: the agent, the two instruction files in `app/instructions/`, and the fictional policy text in `app/policies.md`.
 - `evals/`: the two question sets, the grading configuration and the grader code.
 - `scripts/`: the run script, the question set generator and the report generator.
-- `artifacts/`: saved traces and raw results for every run.
+- `artifacts/runs/`: raw results JSON for every run, used to regenerate the reports.
 - `tests/`: unit and integration tests.
-- `docs/`: the design notes and plan.

@@ -12,7 +12,8 @@ from pathlib import Path
 
 CASE_PASS_THRESHOLD: float = 0.7
 
-PROMPTS = ("v1", "v2")
+PROMPTS = ("v1", "v2", "v3")
+PAIRS = (("v1", "v2"), ("v2", "v3"))
 MODELS = ("gemini-2.5-flash", "gemini-2.5-pro")
 DATASETS = ("tuning", "heldout")
 
@@ -24,11 +25,13 @@ METRIC_NOTE = (
     "which checks claims against the policy text."
 )
 JUDGE_NOTE = (
-    "Judge note: the managed Eval Service judge returned persistent rate-limit errors, and "
-    "gemini-2.5-pro returned rate-limit errors for this project, so grading runs locally "
-    "with gemini-2.5-flash as the judge. One judge call per case returns all four scores, "
-    "and the judge model is the same for every run. Runs where the agent is also "
-    "gemini-2.5-flash are graded by their own model, so self-preference bias is possible."
+    "Judge note: the managed Eval Service judge returned persistent rate-limit errors, so "
+    "grading runs locally with gemini-2.5-flash as the judge. All twelve runs were graded "
+    "in one final pass through the same route (the Gemini API) with the same prompt, because "
+    "grades from the first pass varied with rate-limit conditions: regrading identical "
+    "answers moved one run from 19 to 24 passing cases of 30. One judge call per case "
+    "returns all four scores. Runs where the agent is also gemini-2.5-flash are graded by "
+    "their own model, so self-preference bias is possible."
 )
 PASS_NOTE = (
     f"A case passes only if every metric scores at least {CASE_PASS_THRESHOLD}. "
@@ -219,13 +222,16 @@ def render_comparison(runs: dict[tuple[str, str, str], RunSummary]) -> str:
             r = runs[k]
             cells = " | ".join(_fmt(r.metric_means.get(m)) for m in metrics)
             lines.append(f"| {k[0]} | {k[1]} | {_pct(pass_rate(r))} | {cells} |")
-    lines += ["", "## Prompt effect (v1 to v2, model fixed)", ""]
-    lines += ["| Set | Model | v1 pass rate | v2 pass rate | Change |", "|---|---|---|---|---|"]
-    for ds in datasets:
-        for m in models:
-            a, b = runs.get(("v1", m, ds)), runs.get(("v2", m, ds))
-            if a and b:
-                lines.append(f"| {ds} | {m} | {_pct(pass_rate(a))} | {_pct(pass_rate(b))} | {_delta(pass_rate(a), pass_rate(b))} |")
+    for pa, pb in PAIRS:
+        if not any((pa, m, ds) in runs and (pb, m, ds) in runs for ds in datasets for m in models):
+            continue
+        lines += ["", f"## Prompt effect ({pa} to {pb}, model fixed)", ""]
+        lines += [f"| Set | Model | {pa} pass rate | {pb} pass rate | Change |", "|---|---|---|---|---|"]
+        for ds in datasets:
+            for m in models:
+                a, b = runs.get((pa, m, ds)), runs.get((pb, m, ds))
+                if a and b:
+                    lines.append(f"| {ds} | {m} | {_pct(pass_rate(a))} | {_pct(pass_rate(b))} | {_delta(pass_rate(a), pass_rate(b))} |")
     lines += ["", "## Model effect (flash to pro, prompt fixed)", ""]
     lines += ["| Set | Prompt | Flash pass rate | Pro pass rate | Change |", "|---|---|---|---|---|"]
     for ds in datasets:
@@ -247,40 +253,43 @@ def render_comparison(runs: dict[tuple[str, str, str], RunSummary]) -> str:
             cells = " | ".join(_pct(pass_rate(runs[k], c)) for c in cats)
             lines.append(f"| {k[0]} | {k[1]} | {cells} |")
         lines.append("")
-    lines += ["## Regressions and still-failing cases (v1 to v2)", ""]
-    for ds in datasets:
-        for m in models:
-            a, b = runs.get(("v1", m, ds)), runs.get(("v2", m, ds))
-            if a and b:
-                reg, stuck = regressions(a, b), still_failing(a, b)
-                if ds == "heldout":
-                    lines.append(f"- {ds}, {m}: {len(reg)} regressions, {len(stuck)} still failing (case ids withheld).")
-                    continue
-                lines.append(f"- {ds}, {m}: Regressions: {', '.join(reg) or 'none'}. Still failing: {', '.join(stuck) or 'none'}.")
-    lines += ["", "## Tuning versus held-out", ""]
-    lines += ["| Model | Tuning gain | Held-out gain |", "|---|---|---|"]
-    verdicts = []
-    for m in models:
-        gains = {}
-        for ds in ("tuning", "heldout"):
-            a, b = runs.get(("v1", m, ds)), runs.get(("v2", m, ds))
-            gains[ds] = (pass_rate(b) - pass_rate(a)) if a and b else None
-        if gains["tuning"] is None or gains["heldout"] is None:
+    for pa, pb in PAIRS:
+        if not any((pa, m, ds) in runs and (pb, m, ds) in runs for ds in datasets for m in models):
             continue
-        lines.append(f"| {m} | {_delta(0, gains['tuning'])} | {_delta(0, gains['heldout'])} |")
-        tuning_txt, held_txt = _delta(0, gains["tuning"]), _delta(0, gains["heldout"])
-        if gains["tuning"] <= 0:
-            verdicts.append(
-                f"For {m}, v2 did not improve the tuning set ({tuning_txt}), so there is no "
-                f"tuning gain to confirm; the held-out change is {held_txt}."
-            )
-        else:
-            held = gains["heldout"] > 0
-            verdicts.append(
-                f"For {m}, the v2 gain {'held' if held else 'did not hold'} on the held-out set "
-                f"({tuning_txt} tuning, {held_txt} held-out)."
-            )
-    lines += [""] + verdicts
+        lines += ["", f"## Regressions and still-failing cases ({pa} to {pb})", ""]
+        for ds in datasets:
+            for m in models:
+                a, b = runs.get((pa, m, ds)), runs.get((pb, m, ds))
+                if a and b:
+                    reg, stuck = regressions(a, b), still_failing(a, b)
+                    if ds == "heldout":
+                        lines.append(f"- {ds}, {m}: {len(reg)} regressions, {len(stuck)} still failing (case ids withheld).")
+                        continue
+                    lines.append(f"- {ds}, {m}: Regressions: {', '.join(reg) or 'none'}. Still failing: {', '.join(stuck) or 'none'}.")
+        lines += ["", f"## Tuning versus held-out ({pa} to {pb})", ""]
+        lines += ["| Model | Tuning gain | Held-out gain |", "|---|---|---|"]
+        verdicts = []
+        for m in models:
+            gains = {}
+            for ds in ("tuning", "heldout"):
+                a, b = runs.get((pa, m, ds)), runs.get((pb, m, ds))
+                gains[ds] = (pass_rate(b) - pass_rate(a)) if a and b else None
+            if gains["tuning"] is None or gains["heldout"] is None:
+                continue
+            lines.append(f"| {m} | {_delta(0, gains['tuning'])} | {_delta(0, gains['heldout'])} |")
+            tuning_txt, held_txt = _delta(0, gains["tuning"]), _delta(0, gains["heldout"])
+            if gains["tuning"] <= 0:
+                verdicts.append(
+                    f"For {m}, {pb} did not improve the tuning set ({tuning_txt}), so there is no "
+                    f"tuning gain to confirm; the held-out change is {held_txt}."
+                )
+            else:
+                held = gains["heldout"] > 0
+                verdicts.append(
+                    f"For {m}, the {pb} gain {'held' if held else 'did not hold'} on the held-out set "
+                    f"({tuning_txt} tuning, {held_txt} held-out)."
+                )
+        lines += [""] + verdicts
     return "\n".join(lines) + "\n"
 
 

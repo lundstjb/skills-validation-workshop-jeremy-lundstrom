@@ -206,7 +206,8 @@ my_env.tfvars
 .saved_chats
 .env
 .google-agents-cli/
-/artifacts/
+/artifacts/traces/
+/artifacts/runs/*/*.html
 deployment_metadata.json.lock
 
 # A2A Inspector
