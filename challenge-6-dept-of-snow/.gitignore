@@ -206,7 +206,16 @@ my_env.tfvars
 .saved_chats
 .env
 .google-agents-cli/
-/artifacts/
+/artifacts/*
+!/artifacts/traces/
+/artifacts/traces/*
+!/artifacts/traces/c6-gate.json
+!/artifacts/traces/c6-gate-regrade.json
+!/artifacts/grade_results/
+/artifacts/grade_results/*
+!/artifacts/grade_results/results_20261204_134017.*
+!/artifacts/grade_results/results_20261204_134350.*
+!/artifacts/grade_results/results_20261204_134933.*
 deployment_metadata.json.lock
 
 # A2A Inspector
