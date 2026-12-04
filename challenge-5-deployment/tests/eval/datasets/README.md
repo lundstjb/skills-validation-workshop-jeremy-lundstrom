@@ -2,9 +2,7 @@
 
 This directory contains evaluation datasets for testing agent behavior.
 
-`basic-dataset.json` tests the sample weather agent the project was created with.
-When you replace that agent, replace these cases with prompts your agent should
-handle; otherwise `agents-cli eval run` grades it on weather questions.
+`capitals-dataset.json` holds the 20 customer service cases for the Capitals ticket office agent. The scaffolded `basic-dataset.json` weather cases were removed, so `agents-cli eval run` has no default dataset: always pass `--dataset tests/eval/datasets/capitals-dataset.json`.
 
 ## Running Evaluations
 
