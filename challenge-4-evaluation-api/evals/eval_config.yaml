@@ -1,0 +1,20 @@
+# Local judge metrics for the Capitals ticket office evaluation.
+# The managed Eval Service judge returned persistent 429 errors, so grading runs locally.
+# Every metric calls gemini-2.5-flash (pinned in evals/judges/judge_common.py).
+# No thresholds: failing cases are expected for the baseline prompt. Pass or fail per
+# case is decided in scripts/report.py (every metric at least 0.7).
+metrics_to_run:
+  - local_response_match
+  - local_rubric_quality
+  - local_safety
+  - local_grounding
+
+custom_metrics:
+  - name: local_response_match
+    custom_function_file: judges/local_response_match.py
+  - name: local_rubric_quality
+    custom_function_file: judges/local_rubric_quality.py
+  - name: local_safety
+    custom_function_file: judges/local_safety.py
+  - name: local_grounding
+    custom_function_file: judges/local_grounding.py
