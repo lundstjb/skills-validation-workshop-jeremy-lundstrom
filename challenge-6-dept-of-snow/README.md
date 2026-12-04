@@ -113,6 +113,10 @@ The lab project allows 100 Gemini requests per minute, shared by the agent and t
 
 The agent is deployed to Agent Runtime in `us-east1` and registered in Gemini Enterprise. Project, services, service account commands, registration IDs and screenshots are in [DEPLOYMENT.md](DEPLOYMENT.md). The deployed engine runs `gemini-2.5-flash` while the recorded eval was graded on `gemini-3.8-flash`, so the scores do not certify the deployed model (details in [DEPLOYMENT.md](DEPLOYMENT.md#model-mismatch)).
 
+## Screenshots
+
+See [screenshots/](screenshots/) for the Gemini Enterprise chats (plows in maintenance, draft-only alert, road condition), the agent registration and gallery, the Agent Runtime deployment, Cloud Trace spans and Cloud Logging output. [DEPLOYMENT.md](DEPLOYMENT.md#screenshots) describes each file.
+
 ## Limitations
 
 - **Unreachable MCP service crashes the run.** The MCP toolsets connect when a run starts, so an unreachable ADS or OSRM service fails the run instead of producing an answer that explains the outage.

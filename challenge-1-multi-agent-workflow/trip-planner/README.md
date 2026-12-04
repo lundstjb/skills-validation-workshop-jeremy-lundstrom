@@ -44,6 +44,10 @@ agents-cli lint                              # ruff, ty and codespell checks
 
 Eval metrics are set in `tests/eval/eval_config.yaml`: `custom_response_quality` and `trip_flow_behavior`. See `tests/eval/datasets/README.md` for custom datasets and split runs.
 
+## Playground screenshots
+
+See `../screenshots/` for the human review prompt, the itinerary output, the hotel agent state, the destination research output and request routing.
+
 ## Project layout
 
 - `app/agent.py`: workflow graph and all agents.
