@@ -61,4 +61,4 @@ One prompt per area. Expected behavior in parentheses.
 
 ## Playground screenshots
 
-See `../screenshots/` for one screenshot per prompt above. Prompt 7 (the cross-server question) has no Playground image because model quota limits blocked it. Its evidence is the `agents-cli run` output in `../screenshots/07-cross-server-coffee-cli-output.txt`.
+See `../screenshots/` for one screenshot per prompt above. Prompt 7 (the cross-server question) has no Playground image because model quota limits blocked it. Its evidence is the `agents-cli run` output, captured as an image in `../screenshots/07-cross-server-coffee-cli-output.png` and as text in `../screenshots/07-cross-server-coffee-cli-output.txt`. It shows the root agent calling `property_agent` (custom MCP server) for the property location, then `maps_agent` (Google Maps MCP server) for nearby coffee shops.

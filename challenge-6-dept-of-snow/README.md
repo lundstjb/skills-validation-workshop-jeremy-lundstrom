@@ -24,7 +24,7 @@ Built with Google ADK (Python) and `agents-cli` 1.17.0. Target runtime: Agent Ru
 Data sources:
 
 - **ADS backend MCP server** (`mcp_servers/ads_backend/`): FastMCP over streamable HTTP, Cloud Run `us-east1`, IAM authenticated. Seeded from `data.json` (plows, drivers, orders, closures, conditions, alerts).
-- **OSRM MCP server** (`mcp_servers/osrm/`): FastMCP wrapper over the public OSRM demo server, Cloud Run `us-east1`, IAM authenticated.
+- **OSRM MCP server** (`mcp_servers/osrm/`): FastMCP wrapper over the public OSRM demo server, Cloud Run `us-east1`, IAM authenticated. It replaces the Google Maps MCP server named in the challenge requirements, as directed by the workshop proctor.
 - **Policy corpus** (`corpus/`, eight invented policy documents): Vertex AI RAG Engine corpus in `us-west1`. Its resource name is stored in `.env` as `RAG_CORPUS`.
 - **Google Search**: the ADK `google_search` tool.
 

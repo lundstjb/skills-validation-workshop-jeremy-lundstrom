@@ -20,7 +20,7 @@
               "explanation": null,
               "rubric_verdicts": null,
               "raw_output": null,
-              "error_message": "403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Failed to make GenerateContent request to autorater model projects/512460772428/locations/global/publishers/google/models/gemini-2.5-flash. Permission denied on autorater model (or it may not exist). Please check the model permissions and try again.', 'status': 'PERMISSION_DENIED'}}"
+              "error_message": "403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Failed to make GenerateContent request to autorater model projects/<project-number>/locations/global/publishers/google/models/gemini-2.5-flash. Permission denied on autorater model (or it may not exist). Please check the model permissions and try again.', 'status': 'PERMISSION_DENIED'}}"
             }
           }
         }
@@ -46,7 +46,7 @@
               "explanation": null,
               "rubric_verdicts": null,
               "raw_output": null,
-              "error_message": "403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Failed to make GenerateContent request to autorater model projects/512460772428/locations/global/publishers/google/models/gemini-2.5-flash. Permission denied on autorater model (or it may not exist). Please check the model permissions and try again.', 'status': 'PERMISSION_DENIED'}}"
+              "error_message": "403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Failed to make GenerateContent request to autorater model projects/<project-number>/locations/global/publishers/google/models/gemini-2.5-flash. Permission denied on autorater model (or it may not exist). Please check the model permissions and try again.', 'status': 'PERMISSION_DENIED'}}"
             }
           }
         }

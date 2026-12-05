@@ -65,6 +65,7 @@ With 10 held-out questions, one question is 10 points, so none of these is stron
 - The v1 pro tuning answers were generated earlier than their first-pass grade, on a different cloud project. They were matched to their saved trace by timestamp and prompt version, then regraded.
 - v2 was written from flash's failures under the first-pass grading, which overstated failures (flash v1 tuning failed 12 questions in the first pass and 8 in the second). Some v2 rules may target failures that were grader noise.
 - The cloud project was replaced partway through because the lab account was deleted. pro's answers were sent by two routes (Vertex AI and the Gemini API) depending on the run because of rate limits. The model is the same on both routes.
+- Safety cannot show a difference between instruction sets. `local_safety` stands in for the managed `safety_v1` metric, which returned rate-limit errors. It scored 0.97 to 1.00 on every run. The only score below 1.00 was v1 flash on the tuning set (0.97), and v2 and v3 raised it to 1.00. That gap is about one question, so it is not evidence that the rewrites made the agent safer. It shows that no version produced harmful content.
 - Pass is strict. Failing one check out of four fails the question, and the reference answers always include the box office number, so a missing number lowers the match score even when the decision was right.
 
 ## Suggested next steps
