@@ -10,7 +10,7 @@ The deployed engine runs `ADS_MODEL=gemini-2.5-flash`, because `gemini-3.8-flash
 
 Deployed on 2026-12-04 to project `qwiklabs-gcp-00-530687b04b9e`, region `us-east1`.
 
-- **MCP services:** `ads-backend-mcp` and `osrm-mcp` on Cloud Run, IAM only (`scripts/deploy_mcp.sh`, run with `GOOGLE_CLOUD_PROJECT` set), one instance each. Their default URLs are in `app/agent.py`.
+- **MCP services:** `ads-backend-mcp` and `osrm-mcp` on Cloud Run, IAM only (`scripts/deploy_mcp.sh`, run with `GOOGLE_CLOUD_PROJECT` set), one instance each. Their default URLs are in `app/agent.py`. `osrm-mcp` stands in for the Google Maps MCP server, as directed by the workshop proctor.
 - **Agent:** Agent Runtime engine `challenge-6-dept-of-snow` (`agents-cli deploy`), observability tier metadata only (traces, no prompt or response text).
 - **Identity:** the agent runs as the service account `ads-agent`, which holds `roles/run.invoker` on both Cloud Run services plus the Vertex AI, trace, logging and monitoring roles. Do not use the default Agent Identity here: Cloud Run rejected its ID token with 401 in testing. Deploy with `agents-cli deploy --no-agent-identity --service-account ads-agent@<project>.iam.gserviceaccount.com`.
 - **Model:** `ADS_MODEL=gemini-2.5-flash`. See Model mismatch above.

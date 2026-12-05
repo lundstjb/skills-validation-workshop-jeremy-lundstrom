@@ -2,6 +2,8 @@
 
 A trip-planning agent built with Google ADK. It takes a trip request, researches it in parallel with Google Search, writes an itinerary, checks the itinerary, and asks the user to approve it. The model is `gemini-3.8-flash`.
 
+The challenge asked for an ADK project named `challenge-1-workflows`. This project is named `trip-planner`, after its use case. The name was kept as is, because renaming it would change the package configuration.
+
 The agent is a graph workflow defined in `app/agent.py`. It prices nothing live. Every flight, hotel and points figure is an indicative estimate from web search, and the output says so.
 
 ## Agent flow

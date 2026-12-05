@@ -2,6 +2,8 @@
 
 This is a fictional, unofficial demonstration. The Washington Capitals ticket office, its policies and every result here are invented for a training exercise. The agent never presents itself as an official channel.
 
+The challenge asked for an ADK project named `challenge-4-evaluation`. This project is named `challenge-4-evaluation-api`. The name was kept as is, because renaming it would change the package configuration.
+
 ## What this project is
 
 A customer service agent answers fan questions about a made-up ticket office, using a short policy document. The project tests whether two things improve the agent: rewriting its instructions, and using a larger model. It scores the agent on 40 test questions and reports the results.
@@ -53,7 +55,7 @@ All grading uses gemini-2.5-flash, for every run. The managed ADK metrics could 
 
 ## How to run it
 
-These commands need Python with `uv` and the `agents-cli` tool, plus Google Cloud credentials for the model calls. Copy `.env.example` to `.env` and set the project and location. Never commit `.env`.
+These commands need Python with `uv` and the `agents-cli` tool, plus Google Cloud credentials for the model calls. The challenge asks for evaluations run with the ADK CLI. This repository uses `agents-cli`, Google's command-line tool for building and evaluating ADK agents, for every evaluation run, as the repository guidelines require (see `AGENTS.md` at the repository root). Copy `.env.example` to `.env` and set the project and location. Never commit `.env`.
 
 Unit tests (no model calls):
 
